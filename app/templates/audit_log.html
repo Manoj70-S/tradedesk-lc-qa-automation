@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}History · TradeDesk LC{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 data-testid="audit-heading">Activity History</h1>
+    <p class="subtitle">Read-only record of every action. Entries cannot be edited or deleted.</p>
+  </div>
+  <form method="get" action="{{ url_for('audit_log') }}" class="filter-form">
+    <input name="lc_ref" type="text" value="{{ lc_filter }}" placeholder="Search LC Ref..." data-testid="audit-filter-input" />
+    <button type="submit" class="btn btn-primary" data-testid="audit-filter-btn">Filter</button>
+    {% if lc_filter %}
+      <a class="btn btn-ghost" href="{{ url_for('audit_log') }}">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table data-testid="audit-log-table" class="fixed-table">
+      <colgroup>
+        <col style="width:16%" />
+        <col style="width:11%" />
+        <col style="width:22%" />
+        <col style="width:21%" />
+        <col style="width:30%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>LC Ref</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in audits %}
+        <tr>
+          <td class="nowrap small muted">{{ a.created_at_utc }}</td>
+          <td class="nowrap"><strong>{{ a.lc_ref }}</strong></td>
+          <td class="wrap-cell">{{ a.actor_email }}<br /><span class="muted small">{{ a.actor_role }}</span></td>
+          <td class="nowrap"><code>{{ a.action }}</code></td>
+          <td class="wrap-cell small">{{ a.old_value }} &rarr; {{ a.new_value }}{% if a.remarks %}<br /><span class="muted">{{ a.remarks }}</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted center">No matching history records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

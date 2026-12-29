@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}TradeDesk LC{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('dashboard') if user else url_for('login') }}">
+        <span class="brand-mark">TD</span>
+        <span class="brand-title">TradeDesk LC</span>
+      </a>
+      {% if user %}
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}" data-testid="nav-dashboard">Dashboard</a>
+        {% if user.role == 'Importer' %}
+        <a href="{{ url_for('lc_new') }}" class="{% if request.endpoint == 'lc_new' %}active{% endif %}" data-testid="nav-new-lc">New LC</a>
+        {% endif %}
+        {% if user.role == 'Bank Manager' %}
+        <a href="{{ url_for('bank_approve_queue') }}" class="{% if request.endpoint == 'bank_approve_queue' %}active{% endif %}" data-testid="nav-approve-queue">Approvals</a>
+        {% endif %}
+        <a href="{{ url_for('audit_log') }}" class="{% if request.endpoint == 'audit_log' %}active{% endif %}" data-testid="nav-audit">History</a>
+      </nav>
+      <div class="user-bar">
+        <span class="role-chip" data-testid="current-user-role">{{ user.role }}</span>
+        <span class="user-email" data-testid="current-user-email">{{ user.email }}</span>
+        <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+          <button type="submit" class="btn btn-ghost" data-testid="logout-btn">Sign Out</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if seed_bugs_enabled %}
+  <div class="bug-banner" data-testid="seed-bugs-banner">
+    Bug Demo Mode Active (--seed-bugs): Intentional UCP 600 test defects enabled.
+  </div>
+  {% endif %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}" data-testid="flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    TradeDesk LC &middot; Simple Letter of Credit Portal
+  </footer>
+</body>
+</html>

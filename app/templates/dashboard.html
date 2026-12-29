@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · TradeDesk LC{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 data-testid="dashboard-heading">Your Letters of Credit</h1>
+    <p class="subtitle">{{ user.company }} &middot; Signed in as {{ user.role }}</p>
+  </div>
+  {% if user.role == 'Importer' %}
+    <a class="btn btn-primary" href="{{ url_for('lc_new') }}" data-testid="cta-new-lc">+ New LC</a>
+  {% elif user.role == 'Bank Manager' %}
+    <a class="btn btn-primary" href="{{ url_for('bank_approve_queue') }}" data-testid="cta-approval-queue">Open Approvals</a>
+  {% endif %}
+</div>
+
+<section class="summary-strip">
+  <div class="stat-card">
+    <div class="stat-label">Total LCs</div>
+    <div class="stat-value" data-testid="kpi-total">{{ counts.total }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">In Progress</div>
+    <div class="stat-value stat-warn">{{ counts.submitted + counts.reviewed }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Compliant</div>
+    <div class="stat-value stat-ok">{{ counts.compliant }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Discrepant</div>
+    <div class="stat-value stat-danger">{{ counts.discrepant }}</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>All Letters of Credit</h2>
+    {% if user.role == 'Importer' %}
+      <span class="pill">Credit Limit: INR {{ user.credit_limit_inr }}</span>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+    <table data-testid="lc-table">
+      <thead>
+        <tr>
+          <th>LC Ref</th>
+          <th>Route</th>
+          <th class="num">Amount</th>
+          <th class="num">Total (INR)</th>
+          <th>Expiry</th>
+          <th>Status</th>
+          <th class="center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lc in lcs %}
+        <tr data-testid="lc-row-{{ lc.lc_ref }}">
+          <td class="nowrap"><strong>{{ lc.lc_ref }}</strong> <span class="muted small">v{{ lc.version }}</span></td>
+          <td class="nowrap">{{ lc.pol }} &rarr; {{ lc.pod }}</td>
+          <td class="num nowrap">{{ lc.amount }} {{ lc.currency }}</td>
+          <td class="num nowrap">{{ lc.total_inr }}</td>
+          <td class="nowrap">{{ lc.expiry_date }}</td>
+          <td><span class="status status-{{ lc.status|lower }}">{{ lc.status }}</span></td>
+          <td class="center"><a class="btn btn-sm" href="{{ url_for('lc_detail', lc_ref=lc.lc_ref) }}" data-testid="view-lc-{{ lc.lc_ref }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="muted center">No Letters of Credit yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

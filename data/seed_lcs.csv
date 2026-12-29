@@ -1,0 +1,16 @@
+lc_ref,applicant_email,applicant_company,beneficiary_company,currency,amount,fx_rate,commission_pct,tolerance_pct,latest_ship_date,expiry_date,pol,pod,hs_code,partial_shipment_allowed,status,version,remarks
+LC-SEED-W01,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,25000.00,84.00,1.50,0.00,2027-02-20,2027-03-20,INNSA1,DEHAM,610910,false,SUBMITTED,1,Maker-checker happy path seed
+LC-SEED-W02,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,EUR,18000.00,91.00,1.25,0.00,2027-02-22,2027-03-22,INMAA1,NLRTM,620520,false,SUBMITTED,1,Officer rejection workflow seed
+LC-SEED-W03,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,30000.00,84.00,1.50,0.00,2027-02-25,2027-03-25,INNSA1,USNYC,620342,false,OFFICER_REVIEWED,1,Manager rejection workflow seed
+LC-SEED-D01,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,5.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Clean compliant presentation seed
+LC-SEED-D02,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,5.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Tolerance 5pct boundary seed (BUG-1)
+LC-SEED-D03,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Zero-tolerance +0.01 overdraw seed
+LC-SEED-D04,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Exact latest shipment date boundary seed
+LC-SEED-D05,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Late shipment +1 day boundary seed (BUG-2)
+LC-SEED-D06,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Stale presentation >21 days seed
+LC-SEED-D07,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Port normalization case/trim seed (BUG-3)
+LC-SEED-D08,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,Genuine port mismatch seed
+LC-SEED-D09,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,10000.00,84.00,1.50,0.00,2027-02-15,2027-03-15,INNSA1,NLRTM,620520,false,ISSUED,1,HS code + partial shipment violation seed
+LC-SEED-A01,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,20000.00,84.00,1.50,0.00,2027-02-20,2027-03-20,INNSA1,GBFXT,520811,false,ISSUED,1,Amendment amount v1->v2 seed
+LC-SEED-A02,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,15000.00,84.00,1.50,0.00,2027-02-20,2027-03-15,INNSA1,SGSIN,520811,false,ISSUED,1,Amendment expiry extension v1->v2 seed
+LC-SEED-A03,importer@apeximports.com,Apex Imports Pvt Ltd,Global Looms Exports Ltd,USD,20000.00,84.00,1.50,0.00,2027-02-20,2027-03-15,INNSA1,AEJEA,520811,false,ISSUED,1,Amendment negative/boundary seed

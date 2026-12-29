@@ -1,0 +1,5 @@
+case_id,lc_ref,field_name,new_value,remarks,expected_outcome,expected_version,expected_message_key
+AMD-01,LC-SEED-A01,amount,25000.00,Increase LC value for additional cotton bales,APPROVED,v2,amend_approved_prefix
+AMD-02,LC-SEED-A02,expiry_date,2027-04-30,Extend expiry due to vessel schedule delay,APPROVED,v2,amend_approved_prefix
+AMD-03,LC-SEED-A03,amount,200000.00,Exceeds importer INR credit limit,BLOCKED,v1,amend_credit_limit_exceeded
+AMD-04,LC-SEED-A03,latest_ship_date,2027-04-01,Ship date later than LC expiry date,BLOCKED,v1,date_order_error

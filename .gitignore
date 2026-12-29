@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+app/tradedesk.db
+app/tradedesk.db-journal
+app/tradedesk.db-wal
+automation/reports/
+.pytest_cache/
+*.log
+.env

@@ -1,0 +1,5 @@
+case_id,lc_ref,stage,decision,remarks,expected_status,expected_message_key
+WF-01,LC-SEED-W01,FULL_APPROVE,APPROVE,Verified against sales contract and issued,ISSUED,status_issued
+WF-02,LC-SEED-W02,OFFICER_REJECT_EMPTY,REJECT,,SUBMITTED,remarks_required
+WF-03,LC-SEED-W02,OFFICER_REJECT_VALID,REJECT,Missing buyer proforma invoice reference,REJECTED,status_rejected
+WF-04,LC-SEED-W03,MANAGER_REJECT_VALID,REJECT,Country risk cap reached for quarter,REJECTED,status_rejected

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}{{ lc.lc_ref }} · TradeDesk LC{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>
+      <span data-testid="detail-lc-ref">{{ lc.lc_ref }}</span>
+      <span class="pill" data-testid="detail-lc-version">v{{ lc.version }}</span>
+      <span class="status status-{{ lc.status|lower }}" data-testid="detail-lc-status">{{ lc.status }}</span>
+    </h1>
+    <p class="subtitle">{{ lc.applicant_company }} &rarr; {{ lc.beneficiary_company }}</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">&larr; Back</a>
+</div>
+
+{# Simple visual progress bar #}
+{% set s = lc.status %}
+<div class="stepper">
+  <div class="step done"><span class="step-num">1</span>Submitted</div>
+  <div class="step {% if s == 'SUBMITTED' %}active{% elif s == 'REJECTED' %}failed{% else %}done{% endif %}"><span class="step-num">2</span>Bank Review</div>
+  <div class="step {% if s == 'OFFICER_REVIEWED' %}active{% elif s in ('ISSUED', 'COMPLIANT', 'DISCREPANT') %}done{% endif %}"><span class="step-num">3</span>Issued</div>
+  <div class="step {% if s == 'COMPLIANT' %}done{% elif s == 'DISCREPANT' %}failed{% elif s == 'ISSUED' %}active{% endif %}"><span class="step-num">4</span>Document Check</div>
+</div>
+
+{# Role action card shown first so users immediately see what to do #}
+{% if user.role == 'Trade Officer' and lc.status == 'SUBMITTED' %}
+<section class="card card-highlight">
+  <h2>Your Action: Review Application</h2>
+  <form method="post" action="{{ url_for('lc_review', lc_ref=lc.lc_ref) }}" class="inline-form">
+    <input name="remarks" type="text" placeholder="Add remarks (required if rejecting)" data-testid="officer-remarks" />
+    <button type="submit" name="decision" value="APPROVE" class="btn btn-primary" data-testid="officer-approve-btn">Verify &amp; Forward</button>
+    <button type="submit" name="decision" value="REJECT" class="btn btn-danger" data-testid="officer-reject-btn">Reject</button>
+  </form>
+</section>
+{% endif %}
+
+{% if user.role == 'Bank Manager' and lc.status == 'OFFICER_REVIEWED' %}
+<section class="card card-highlight">
+  <h2>Your Action: Final Approval</h2>
+  <form method="post" action="{{ url_for('lc_approve', lc_ref=lc.lc_ref) }}" class="inline-form">
+    <input name="remarks" type="text" placeholder="Add remarks (required if rejecting)" data-testid="manager-remarks" />
+    <button type="submit" name="decision" value="APPROVE" class="btn btn-primary" data-testid="manager-approve-btn">Approve &amp; Issue LC</button>
+    <button type="submit" name="decision" value="REJECT" class="btn btn-danger" data-testid="manager-reject-btn">Reject</button>
+  </form>
+</section>
+{% endif %}
+
+{% if user.role == 'Exporter' and lc.status in ('ISSUED', 'DISCREPANT', 'COMPLIANT') %}
+<section class="card card-highlight">
+  <h2>Your Action: Submit Shipping Documents</h2>
+  <p class="muted small" style="margin:-8px 0 14px">Enter your Commercial Invoice and Bill of Lading details to check compliance.</p>
+  <form method="post" action="{{ url_for('lc_present_docs', lc_ref=lc.lc_ref) }}" novalidate>
+    <div class="form-grid-3">
+      <div class="field">
+        <label for="invoice_amount">Invoice Amount ({{ lc.currency }})</label>
+        <input id="invoice_amount" name="invoice_amount" type="text" data-testid="doc-invoice-amount" />
+      </div>
+      <div class="field">
+        <label for="bl_ship_date">Ship Date (YYYY-MM-DD)</label>
+        <input id="bl_ship_date" name="bl_ship_date" type="text" data-testid="doc-bl-ship-date" />
+      </div>
+      <div class="field">
+        <label for="presentation_date">Submitted On (YYYY-MM-DD)</label>
+        <input id="presentation_date" name="presentation_date" type="text" data-testid="doc-presentation-date" />
+      </div>
+      <div class="field">
+        <label for="inv_pol">Invoice From Port</label>
+        <input id="inv_pol" name="inv_pol" type="text" data-testid="doc-inv-pol" />
+      </div>
+      <div class="field">
+        <label for="inv_pod">Invoice To Port</label>
+        <input id="inv_pod" name="inv_pod" type="text" data-testid="doc-inv-pod" />
+      </div>
+      <div class="field">
+        <label for="inv_hs_code">Invoice HS Code</label>
+        <input id="inv_hs_code" name="inv_hs_code" type="text" data-testid="doc-inv-hs-code" />
+      </div>
+      <div class="field">
+        <label for="bl_pol">Bill of Lading From Port</label>
+        <input id="bl_pol" name="bl_pol" type="text" data-testid="doc-bl-pol" />
+      </div>
+      <div class="field">
+        <label for="bl_pod">Bill of Lading To Port</label>
+        <input id="bl_pod" name="bl_pod" type="text" data-testid="doc-bl-pod" />
+      </div>
+      <div class="field checkbox-row">
+        <label>
+          <input type="checkbox" name="partial_flag" value="true" data-testid="doc-partial-flag" />
+          Partial Shipment
+        </label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-testid="doc-submit-btn">Check Documents</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+{# Simple 2-column summary card #}
+<section class="card">
+  <h2>LC Summary</h2>
+  <div class="summary-cols">
+    <div>
+      <div class="kv-row"><span>Amount</span><strong data-testid="detail-amount">{{ lc.amount }} {{ lc.currency }}</strong></div>
+      <div class="kv-row"><span>Exchange Rate</span><strong data-testid="detail-fx-rate">{{ lc.fx_rate }}</strong></div>
+      <div class="kv-row"><span>Principal (INR)</span><strong data-testid="detail-principal-inr">{{ lc.principal_inr }}</strong></div>
+      <div class="kv-row"><span>Bank Fee ({{ lc.commission_pct }}%)</span><strong data-testid="detail-commission-inr">{{ lc.commission_inr }}</strong></div>
+      <div class="kv-row"><span>SWIFT Fee (INR)</span><strong data-testid="detail-swift-fee">{{ lc.swift_fee_inr }}</strong></div>
+      <div class="kv-row"><span>Total (INR)</span><strong data-testid="detail-total-inr">{{ lc.total_inr }}</strong></div>
+    </div>
+    <div>
+      <div class="kv-row"><span>Allowed Variance (%)</span><strong data-testid="detail-tolerance">{{ lc.tolerance_pct }}</strong></div>
+      <div class="kv-row"><span>Route</span><strong data-testid="detail-route">{{ lc.pol }} &rarr; {{ lc.pod }}</strong></div>
+      <div class="kv-row"><span>HS Code</span><strong data-testid="detail-hs-code">{{ lc.hs_code }}</strong></div>
+      <div class="kv-row"><span>Latest Ship Date</span><strong data-testid="detail-ship-date">{{ lc.latest_ship_date }}</strong></div>
+      <div class="kv-row"><span>Expiry Date</span><strong data-testid="detail-expiry-date">{{ lc.expiry_date }}</strong></div>
+      <div class="kv-row"><span>Partial Shipment</span><strong>{{ 'Allowed' if lc.partial_shipment_allowed else 'Not Allowed' }}</strong></div>
+    </div>
+  </div>
+  {% if lc.remarks %}
+    <div class="remarks-note" data-testid="detail-remarks"><strong>Remarks:</strong> {{ lc.remarks }}</div>
+  {% endif %}
+</section>
+
+{% if presentations %}
+<section class="card">
+  <h2>Submitted Documents</h2>
+  <div class="table-wrap">
+    <table data-testid="presentations-table">
+      <thead>
+        <tr>
+          <th class="num">Invoice</th>
+          <th>Ship Date</th>
+          <th>Submitted</th>
+          <th>Ports</th>
+          <th>HS Code</th>
+          <th>Issues Found</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in presentations %}
+        <tr>
+          <td class="num nowrap">{{ p.invoice_amount }}</td>
+          <td class="nowrap">{{ p.bl_ship_date }}</td>
+          <td class="nowrap">{{ p.presentation_date }}</td>
+          <td class="nowrap">{{ p.inv_pol }} / {{ p.inv_pod }}</td>
+          <td class="nowrap">{{ p.inv_hs_code }}</td>
+          <td class="wrap-cell" {% if loop.first %}data-testid="latest-discrepancy-flags"{% endif %}><code>{{ p.discrepancy_flags }}</code></td>
+          <td><span class="status status-{{ p.outcome_status|lower }}">{{ p.outcome_status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if user.role == 'Importer' and lc.status in ('ISSUED', 'COMPLIANT', 'DISCREPANT') %}
+<section class="card">
+  <h2>Request a Change (Amendment)</h2>
+  <form method="post" action="{{ url_for('lc_request_amendment', lc_ref=lc.lc_ref) }}" novalidate>
+    <div class="form-grid-3">
+      <div class="field">
+        <label for="field_name">What to Change</label>
+        <select id="field_name" name="field_name" data-testid="amend-field">
+          {% for f in amendable_fields %}
+            <option value="{{ f }}">{{ f }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="new_value">New Value</label>
+        <input id="new_value" name="new_value" type="text" data-testid="amend-new-value" />
+      </div>
+      <div class="field">
+        <label for="amend_remarks">Reason</label>
+        <input id="amend_remarks" name="remarks" type="text" data-testid="amend-remarks" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-testid="amend-submit-btn">Send Request</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+{% if amendments %}
+<section class="card">
+  <h2>Amendments</h2>
+  <div class="table-wrap">
+    <table data-testid="amendments-table">
+      <thead>
+        <tr><th>Field</th><th>Old</th><th>New</th><th>Status</th><th>Reason</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in amendments %}
+        <tr>
+          <td class="nowrap">{{ a.field_name }}</td>
+          <td class="wrap-cell">{{ a.old_value }}</td>
+          <td class="wrap-cell">{{ a.new_value }}</td>
+          <td><span class="status status-{{ a.status|lower }}" {% if loop.first %}data-testid="latest-amend-status"{% endif %}>{{ a.status }}</span></td>
+          <td class="wrap-cell">{{ a.remarks }}</td>
+          <td>
+            {% if user.role == 'Exporter' and a.status == 'PENDING_EXPORTER' %}
+              <form method="post" action="{{ url_for('amendment_accept', amend_id=a.id) }}" class="btn-group">
+                <button type="submit" name="decision" value="ACCEPT" class="btn btn-sm btn-primary" data-testid="amend-accept-btn">Accept</button>
+                <button type="submit" name="decision" value="REJECT" class="btn btn-sm btn-danger" data-testid="amend-exporter-reject-btn">Reject</button>
+              </form>
+            {% elif user.role == 'Bank Manager' and a.status == 'PENDING_BANK' %}
+              <form method="post" action="{{ url_for('amendment_approve', amend_id=a.id) }}" class="btn-group">
+                <button type="submit" name="decision" value="APPROVE" class="btn btn-sm btn-primary" data-testid="amend-manager-approve-btn">Approve</button>
+                <button type="submit" name="decision" value="REJECT" class="btn btn-sm btn-danger" data-testid="amend-manager-reject-btn">Reject</button>
+              </form>
+            {% else %}
+              <span class="muted">&mdash;</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<details class="card">
+  <summary>
+    <span>History Log ({{ audits|length }} entries)</span>
+    <span class="toggle-hint">Show / Hide</span>
+  </summary>
+  <div class="table-wrap">
+    <table data-testid="lc-audit-table">
+      <thead>
+        <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        {% for a in audits %}
+        <tr>
+          <td class="nowrap small muted">{{ a.created_at_utc }}</td>
+          <td class="wrap-cell">{{ a.actor_email }}<br /><span class="muted small">{{ a.actor_role }}</span></td>
+          <td class="nowrap"><code>{{ a.action }}</code></td>
+          <td class="wrap-cell small">{{ a.old_value }} &rarr; {{ a.new_value }}{% if a.remarks %}<br /><span class="muted">{{ a.remarks }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endblock %}

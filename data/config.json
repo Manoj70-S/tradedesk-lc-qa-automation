@@ -1,0 +1,51 @@
+{
+  "base_url": "http://127.0.0.1:5000",
+  "browser": "chrome",
+  "headless": false,
+  "timeout_sec": 10,
+  "window_width": 1440,
+  "window_height": 900,
+  "screenshot_dir": "automation/reports/screenshots",
+  "report_dir": "automation/reports",
+  "max_failed_logins": 3,
+  "swift_fee_inr": "1500.00",
+  "stale_presentation_days": 21,
+  "login_path": "/login",
+  "dashboard_path": "/dashboard",
+  "new_lc_path": "/lc/new",
+  "bank_approve_path": "/bank/approve",
+  "audit_path": "/audit",
+  "lc_detail_prefix": "/lc/",
+  "health_path": "/health",
+  "expected_forbidden_status": 403,
+  "jira_project_key": "TDLC",
+  "jira_issue_type_bug": "Bug",
+  "jira_enabled_env": "JIRA_AUTO_BUG",
+  "roles": {
+    "importer": "Importer",
+    "exporter": "Exporter",
+    "officer": "Trade Officer",
+    "manager": "Bank Manager"
+  },
+  "data_files": {
+    "users": "users.csv",
+    "applications": "lc_applications.xlsx",
+    "discrepancies": "lc_discrepancies.xlsx",
+    "workflow": "workflow_cases.csv",
+    "amendments": "lc_amendments.csv",
+    "seed_lcs": "seed_lcs.csv"
+  },
+  "tokens": {
+    "login_success": "SUCCESS",
+    "login_fail": "FAIL",
+    "login_lock_target": "LOCK_TARGET",
+    "outcome_success": "SUCCESS",
+    "outcome_error": "ERROR",
+    "outcome_approved": "APPROVED",
+    "outcome_blocked": "BLOCKED",
+    "stage_full_approve": "FULL_APPROVE",
+    "stage_officer_reject_empty": "OFFICER_REJECT_EMPTY",
+    "stage_officer_reject_valid": "OFFICER_REJECT_VALID",
+    "stage_manager_reject_valid": "MANAGER_REJECT_VALID"
+  }
+}

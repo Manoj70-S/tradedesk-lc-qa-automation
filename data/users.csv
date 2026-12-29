@@ -1,0 +1,8 @@
+case_id,role,email,password,company,mobile,credit_limit_inr,seed_account,test_login,expected_login_result,expected_message_key
+USR-01,Importer,importer@apeximports.com,ApexLC@2026,Apex Imports Pvt Ltd,9820112233,10000000.00,true,true,SUCCESS,dashboard_heading
+USR-02,Exporter,exporter@globallooms.com,LoomsLC@2026,Global Looms Exports Ltd,9845001122,0.00,true,true,SUCCESS,dashboard_heading
+USR-03,Trade Officer,officer@tradedeskbank.com,OfficerLC@2026,TradeDesk Corporate Bank,9811223344,0.00,true,true,SUCCESS,dashboard_heading
+USR-04,Bank Manager,manager@tradedeskbank.com,ManagerLC@2026,TradeDesk Corporate Bank,9811998877,0.00,true,true,SUCCESS,dashboard_heading
+USR-05,Importer,locktest@apeximports.com,LockTest@2026,Apex Imports Pvt Ltd,9820998877,5000000.00,true,false,LOCK_TARGET,login_locked
+AUTH-NEG-01,Importer,importer@apeximports.com,WrongPass@999,Apex Imports Pvt Ltd,9820112233,10000000.00,false,true,FAIL,login_invalid
+AUTH-NEG-02,Importer,nobody@unknowncorp.com,AnyPass@123,Unknown Corp,9000000000,0.00,false,true,FAIL,login_invalid

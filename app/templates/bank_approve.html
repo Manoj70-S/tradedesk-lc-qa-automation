@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Approvals · TradeDesk LC{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 data-testid="approve-queue-heading">Pending Approvals</h1>
+    <p class="subtitle">Items waiting for Bank Manager sign-off.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">&larr; Back</a>
+</div>
+
+<section class="card">
+  <h2>New Letters of Credit</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>LC Ref</th><th>Buyer</th><th class="num">Amount</th><th class="num">Total (INR)</th><th class="center">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for lc in pending_lcs %}
+        <tr>
+          <td class="nowrap"><strong>{{ lc.lc_ref }}</strong></td>
+          <td>{{ lc.applicant_company }}</td>
+          <td class="num nowrap">{{ lc.amount }} {{ lc.currency }}</td>
+          <td class="num nowrap">{{ lc.total_inr }}</td>
+          <td class="center"><a class="btn btn-sm btn-primary" href="{{ url_for('lc_detail', lc_ref=lc.lc_ref) }}">Review</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted center">Nothing waiting for approval.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Change Requests</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>LC Ref</th><th>Field</th><th>Old</th><th>New</th><th class="center">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in pending_amendments %}
+        <tr>
+          <td class="nowrap"><strong>{{ a.lc_ref }}</strong></td>
+          <td class="nowrap">{{ a.field_name }}</td>
+          <td>{{ a.old_value }}</td>
+          <td>{{ a.new_value }}</td>
+          <td class="center"><a class="btn btn-sm btn-primary" href="{{ url_for('lc_detail', lc_ref=a.lc_ref) }}">Review</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted center">No pending change requests.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
